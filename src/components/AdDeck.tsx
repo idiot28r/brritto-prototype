@@ -59,9 +59,8 @@ export const AdDeck: React.FC<AdDeckProps> = ({ items, caption }) => {
               background: item.image ? `center / cover no-repeat url("${item.image}"), ${item.background || '#1F2230'}` : item.background || '#1F2230'
             }}
           >
-            {/* Readability scrim */}
-            <span className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/35 to-transparent" />
-            <span className="absolute inset-0 ring-1 ring-white/10 rounded-2xl" />
+            <span className="absolute inset-0 bg-black/25" />
+            <span className="absolute inset-0 ring-1 ring-white/15 rounded-2xl" />
             <div className="relative h-full flex flex-col justify-between p-3.5">
               <div className="flex items-start justify-between gap-2">
                 {item.tag ? (

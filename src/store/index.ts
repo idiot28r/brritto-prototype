@@ -108,6 +108,8 @@ interface AppState {
   recentFlows: FilterFlow[];
   favoriteFlows: FilterFlow[];
   favoriteTests: TestConfig[];
+  /** Question IDs the student has already posted a doubt about */
+  doubtedQuestionIds: string[];
   viewSettings: ViewSettings;
   selectedTopic: Topic | null;
   isTimerActive: boolean;
@@ -196,6 +198,7 @@ const initialAppState: AppState = {
     }
   ],
   favoriteTests: [],
+  doubtedQuestionIds: [],
   viewSettings: {
     autoExp: false,
     showOpt: true,
@@ -306,6 +309,11 @@ const appSlice = createSlice({
     },
     selectDoubt: (state, action: PayloadAction<string>) => {
       state.selectedDoubtId = action.payload;
+    },
+    markQuestionDoubted: (state, action: PayloadAction<string>) => {
+      if (!state.doubtedQuestionIds.includes(action.payload)) {
+        state.doubtedQuestionIds.push(action.payload);
+      }
     }
   }
 });
@@ -327,7 +335,8 @@ export const {
   setTimerActive,
   decrementTimer,
   addDoubt,
-  selectDoubt
+  selectDoubt,
+  markQuestionDoubted
 } = appSlice.actions;
 
 export const store = configureStore({

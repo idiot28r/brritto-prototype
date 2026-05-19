@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar as CalendarIcon,
   Clock,
+  Flame,
   MessageSquare,
   Play,
   QrCode,
@@ -27,6 +28,7 @@ import { CustomTestSummaryPage } from './features/CustomTestSummaryPage';
 import { CustomTestRunnerPage } from './features/CustomTestRunnerPage';
 import { useGlobalSettings } from './hooks/useGlobalSettings';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
+import { useScrollMemory } from './hooks/useScrollMemory';
 import { ExperimentalBanner } from './components/ExperimentalBanner';
 import { QuickFlowsSheet } from './components/QuickFlowsSheet';
 import { AdDeck, AdItem } from './components/AdDeck';
@@ -45,6 +47,7 @@ const scrollToFeed = () => {
 
 const MainShell: React.FC = () => {
   useAutoHideHeader();
+  useScrollMemory();
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -115,21 +118,30 @@ const Header: React.FC = () => {
     >
       <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
         <button onClick={handleBrandClick} className="flex items-center gap-2.5 group">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white font-black flex items-center justify-center shadow-lg shadow-brand/30 group-hover:scale-105 transition-transform">
+          <span className="w-9 h-9 rounded-xl bg-brand text-white font-black flex items-center justify-center group-hover:scale-105 transition-transform">
             b
           </span>
           <span className="text-xl font-black tracking-tighter lowercase text-white">brritto</span>
         </button>
 
-        <button onClick={() => navigate('/profile')} className="flex items-center gap-2 rounded-full bg-surface-2 border border-gray-800 pl-3 pr-1 py-1 hover:bg-surface-3 transition-colors group">
-          <div className="text-right">
-            <p className="text-[11px] font-black text-white leading-tight">{user.name.split(' ')[0]}</p>
-            <p className="text-[9px] font-black uppercase tracking-wider text-text-tertiary">{user.examType}{user.stream ? ` · ${user.stream}` : ''}</p>
-          </div>
-          <span className="w-8 h-8 rounded-full bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-            <UserIcon size={15} className="text-white" />
+        <div className="flex items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-status-error/12 border border-status-error/40 text-status-error text-[11px] font-black"
+            title={`${user.streak}-day streak`}
+          >
+            <Flame size={11} fill="currentColor" strokeWidth={0} />
+            {user.streak}
           </span>
-        </button>
+          <button onClick={() => navigate('/profile')} className="flex items-center gap-2 rounded-full bg-surface-2 border border-gray-800 pl-3 pr-1 py-1 hover:bg-surface-3 transition-colors group">
+            <div className="text-right">
+              <p className="text-[11px] font-black text-white leading-tight">{user.name.split(' ')[0]}</p>
+              <p className="text-[9px] font-black uppercase tracking-wider text-text-tertiary">{user.examType}{user.stream ? ` · ${user.stream}` : ''}</p>
+            </div>
+            <span className="w-8 h-8 rounded-full bg-brand flex items-center justify-center group-hover:scale-105 transition-transform">
+              <UserIcon size={15} className="text-white" />
+            </span>
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -216,9 +228,9 @@ const PlayNavButton: React.FC<PlayNavButtonProps> = ({ active, onClick }) => (
     className="flex justify-center items-center"
   >
     <span
-      className={`relative flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-brand-light via-brand to-brand-dark text-white shadow-lg shadow-brand/40 ring-4 ring-surface-2 active:scale-[0.94] transition-transform ${active ? 'ring-brand-light' : ''}`}
+      className={`relative flex items-center justify-center w-11 h-11 rounded-full bg-brand text-white border-2 border-brand-light/40 active:scale-[0.94] transition-transform ${active ? 'border-white/40' : ''}`}
     >
-      <Play size={22} fill="currentColor" strokeWidth={0} />
+      <Play size={20} fill="currentColor" strokeWidth={0} />
     </span>
   </button>
 );
@@ -252,6 +264,7 @@ const HomePage: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [handleScroll]);
 
+
   if (!user) return <div className="py-20 text-center text-text-tertiary">Loading…</div>;
 
   const openSubject = (mode: 'CHAPTER' | 'YEAR') => {
@@ -260,7 +273,7 @@ const HomePage: React.FC = () => {
   };
 
   return (
-    <main className="space-y-6">
+    <main className="space-y-4">
       <section
         className="rounded-3xl border bg-surface-2 overflow-hidden shadow-xl shadow-black/20"
         style={{ borderColor: runningExams.length > 0 ? 'rgba(239,83,80,0.35)' : 'rgba(255,255,255,0.06)' }}
@@ -326,24 +339,16 @@ const HomePage: React.FC = () => {
         )}
       </section>
 
-      <section className="rounded-3xl border border-gray-800 bg-surface-2 p-3 space-y-2.5 shadow-lg shadow-black/20">
-        <header className="flex items-end justify-between px-1 pt-1">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-text-tertiary">Question bank</p>
-            <h3 className="text-sm font-black tracking-tight text-white">Practice your way</h3>
-          </div>
-          <span className="text-[9px] font-black uppercase tracking-widest text-text-tertiary">3 ways · same data</span>
-        </header>
-        <div className="grid grid-cols-3 gap-2">
-          <CompactPathButton accent="brand" icon={<BookOpen size={18} />} label="Chapters" sublabel="Syllabus" onClick={() => openSubject('CHAPTER')} />
-          <CompactPathButton accent="warning" icon={<Target size={18} />} label="Year / Exam" sublabel="Past papers" onClick={() => openSubject('YEAR')} />
-          <CompactPathButton accent="info" icon={<Wand2 size={18} />} label="Custom" sublabel="Build a test" onClick={() => navigate('/custom-test')} />
-        </div>
+      <section className="rounded-2xl border border-gray-800 bg-surface-2 p-1.5 flex items-stretch gap-1">
+        <CompactPathButton accent="brand" icon={<BookOpen size={18} />} label="Chapters" sublabel="Syllabus" onClick={() => openSubject('CHAPTER')} />
+        <CompactPathButton accent="warning" icon={<Target size={18} />} label="Year / Exam" sublabel="Past papers" onClick={() => openSubject('YEAR')} />
+        <span className="w-px self-stretch bg-gray-800 mx-1" />
+        <CompactPathButton accent="info" icon={<Wand2 size={18} />} label="Custom" sublabel="Build a test" onClick={() => navigate('/custom-test')} />
       </section>
 
-      <AdDeck items={HOME_ADS} />
-
       <ExperimentalBanner onClick={() => navigate('/experiments')} />
+
+      <AdDeck items={HOME_ADS} />
 
       <div id="learn-anchor" className="pt-2">
         <HomeLearnContent />
@@ -376,21 +381,23 @@ interface CompactPathButtonProps {
   label: string;
   sublabel?: string;
   onClick: () => void;
+  /** Extra classes on the flex slot (e.g. `ml-2` to widen the gap before this button). */
+  className?: string;
 }
 
-const COMPACT_ACCENTS: Record<CompactAccent, { tile: string; border: string }> = {
-  brand:   { tile: 'bg-brand/12 text-brand',                       border: 'hover:border-brand/40' },
-  warning: { tile: 'bg-status-warning/12 text-status-warning',     border: 'hover:border-status-warning/40' },
-  info:    { tile: 'bg-status-info/12 text-status-info',           border: 'hover:border-status-info/40' },
-  success: { tile: 'bg-status-success/12 text-status-success',     border: 'hover:border-status-success/40' }
+const COMPACT_ACCENTS: Record<CompactAccent, { tile: string }> = {
+  brand:   { tile: 'bg-brand/15 text-brand' },
+  warning: { tile: 'bg-status-warning/15 text-status-warning' },
+  info:    { tile: 'bg-status-info/15 text-status-info' },
+  success: { tile: 'bg-status-success/15 text-status-success' }
 };
 
-const CompactPathButton: React.FC<CompactPathButtonProps> = ({ accent, icon, label, sublabel, onClick }) => {
+const CompactPathButton: React.FC<CompactPathButtonProps> = ({ accent, icon, label, sublabel, onClick, className = '' }) => {
   const a = COMPACT_ACCENTS[accent];
   return (
     <button
       onClick={onClick}
-      className={`group relative rounded-2xl border-2 border-gray-800 bg-surface-1 ${a.border} px-2.5 py-3 flex flex-col items-center text-center gap-1.5 transition-colors active:scale-[0.98]`}
+      className={`group flex-1 w-full rounded-xl bg-surface-1 hover:bg-surface-3 active:bg-surface-3 px-2.5 py-2.5 flex flex-col items-center text-center gap-1.5 transition-colors ${className}`}
     >
       <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${a.tile}`}>{icon}</span>
       <div className="min-w-0">
@@ -416,8 +423,7 @@ const HOME_ADS: AdItem[] = [
     title: 'SSC Live Mock Series',
     subtitle: 'Six full-length mocks every week. Starting May 21.',
     cta: 'Join',
-    background:
-      'linear-gradient(135deg, #4F46E5 0%, #7C7BFF 45%, #06B6D4 100%)'
+    background: '#4F46E5'
   },
   {
     id: 'ad-2',
@@ -425,8 +431,7 @@ const HOME_ADS: AdItem[] = [
     title: 'Brritto Premium · 50% off',
     subtitle: 'Unlock the full archive and every chapter through May 31.',
     cta: 'Claim',
-    background:
-      'linear-gradient(135deg, #F97316 0%, #EC4899 50%, #6366F1 100%)'
+    background: '#DB2777'
   },
   {
     id: 'ad-3',
@@ -434,8 +439,7 @@ const HOME_ADS: AdItem[] = [
     title: 'Doubt Night · Wednesday',
     subtitle: 'Teachers answering live, 8–10 PM. Tag your questions today.',
     cta: 'Register',
-    background:
-      'linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #7C7BFF 100%)'
+    background: '#0F766E'
   }
 ];
 

@@ -1,20 +1,50 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { ArrowLeft, Plus, Send, CheckCircle2, Clock, ChevronRight } from 'lucide-react';
-import { RootState, addDoubt } from '../store';
+import { RootState, addDoubt, markQuestionDoubted } from '../store';
+
+interface DoubtPrefill {
+  questionId?: string;
+  subject?: string;
+  chapter?: string;
+  text?: string;
+}
 
 export const DoubtsPage: React.FC = () => {
   const doubts = useSelector((state: RootState) => state.app.doubts);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefill: DoubtPrefill | undefined = (location.state as { prefill?: DoubtPrefill } | null)?.prefill;
   const [isAdding, setIsAdding] = useState(false);
   const [text, setText] = useState('');
+  const [subject, setSubject] = useState('General');
+  const [chapter, setChapter] = useState('Misc');
+  const [questionId, setQuestionId] = useState<string | undefined>(undefined);
+
+  // If we arrived here from a "Post a doubt" button on a QuestionCard, open the
+  // composer pre-filled with that question's context.
+  useEffect(() => {
+    if (!prefill) return;
+    setIsAdding(true);
+    if (prefill.subject) setSubject(prefill.subject);
+    if (prefill.chapter) setChapter(prefill.chapter);
+    if (prefill.text) setText(prefill.text);
+    if (prefill.questionId) setQuestionId(prefill.questionId);
+    // Clear the location state so the prefill doesn't reapply on revisit.
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleAdd = () => {
     if (!text.trim()) return;
-    dispatch(addDoubt({ subject: 'General', chapter: 'Misc', text }));
+    dispatch(addDoubt({ subject, chapter, text, questionId }));
+    if (questionId) dispatch(markQuestionDoubted(questionId));
     setText('');
+    setSubject('General');
+    setChapter('Misc');
+    setQuestionId(undefined);
     setIsAdding(false);
   };
 
@@ -39,13 +69,32 @@ export const DoubtsPage: React.FC = () => {
       </div>
 
       {isAdding && (
-        <div className="rounded-3xl border border-brand/40 bg-surface-2 p-5 space-y-4">
+        <div className="rounded-3xl border border-brand/40 bg-surface-2 p-5 space-y-3">
           <h3 className="text-sm font-black uppercase tracking-widest text-brand">New doubt</h3>
+          {(subject !== 'General' || chapter !== 'Misc' || questionId) && (
+            <div className="flex flex-wrap gap-1.5 items-center">
+              {subject && subject !== 'General' && (
+                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-brand/15 text-brand">
+                  {subject}
+                </span>
+              )}
+              {chapter && chapter !== 'Misc' && (
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-1 text-text-secondary truncate max-w-[200px]">
+                  {chapter}
+                </span>
+              )}
+              {questionId && (
+                <span className="text-[10px] font-mono text-text-tertiary px-2 py-0.5 rounded-full bg-surface-1">
+                  ↳ {questionId}
+                </span>
+              )}
+            </div>
+          )}
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="What are you stuck on?"
-            className="w-full bg-surface-1 border border-gray-700 rounded-2xl p-3 text-sm text-text-primary focus:border-brand outline-none min-h-[120px]"
+            className="w-full bg-surface-1 border border-gray-700 rounded-2xl p-3 text-sm text-text-primary focus:border-brand outline-none min-h-[140px]"
           />
           <div className="flex justify-end gap-2">
             <button onClick={() => setIsAdding(false)} className="px-4 py-2 rounded-xl border border-gray-700 text-xs font-black uppercase tracking-widest text-text-secondary hover:text-white">

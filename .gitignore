@@ -10,3 +10,5 @@ dist-ssr
 .idea
 .vercel
 .claude
+
+.vercel

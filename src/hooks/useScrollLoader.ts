@@ -27,18 +27,31 @@ export interface FeedState {
   loadMore: () => void;
 }
 
+// Module-level cache so HomePage remounts (e.g. coming back from /doubts)
+// don't trigger a full re-fetch and reset the document height. The scroll
+// memory hook relies on this to restore the user's exact position.
+interface CachedFeed {
+  questions: Question[];
+  hasMore: boolean;
+  filteredCount: number;
+  page: number;
+}
+const feedCache = new Map<string, CachedFeed>();
+
 export function useQuestionFeed(filters: FeedFilters, options: UseFeedOptions = {}): FeedState {
   const { pageSize = 20, includeHidden = false } = options;
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(true);
+  const filtersKey = JSON.stringify(filters) + '|' + includeHidden;
+  const cached = feedCache.get(filtersKey);
+
+  const [questions, setQuestions] = useState<Question[]>(cached?.questions ?? []);
+  const [loading, setLoading] = useState(!cached);
+  const [hasMore, setHasMore] = useState<boolean>(cached?.hasMore ?? true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const [filteredCount, setFilteredCount] = useState(0);
+  const [filteredCount, setFilteredCount] = useState<number>(cached?.filteredCount ?? 0);
   const [totalCount, setTotalCount] = useState(0);
 
-  const pageRef = useRef(0);
+  const pageRef = useRef(cached?.page ?? 0);
   const inFlightRef = useRef(false);
-  const filtersKey = JSON.stringify(filters) + '|' + includeHidden;
 
   const fetchPage = useCallback(async (isNew: boolean) => {
     if (inFlightRef.current) return;
@@ -110,9 +123,25 @@ export function useQuestionFeed(filters: FeedFilters, options: UseFeedOptions = 
     };
   }, []);
 
+  // On filtersKey change, hydrate from cache if we have it, otherwise fetch fresh.
   useEffect(() => {
-    fetchPage(true);
-  }, [fetchPage]);
+    const c = feedCache.get(filtersKey);
+    if (c) {
+      setQuestions(c.questions);
+      setHasMore(c.hasMore);
+      setFilteredCount(c.filteredCount);
+      pageRef.current = c.page;
+      setLoading(false);
+    } else {
+      fetchPage(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtersKey]);
+
+  // Mirror state back to the cache so the next mount can resume.
+  useEffect(() => {
+    feedCache.set(filtersKey, { questions, hasMore, filteredCount, page: pageRef.current });
+  }, [filtersKey, questions, hasMore, filteredCount]);
 
   return {
     questions,

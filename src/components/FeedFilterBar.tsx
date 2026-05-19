@@ -146,8 +146,7 @@ export const FeedFilterBar: React.FC<FeedFilterBarProps> = ({
 
   return (
     <div
-      className="filter-bar sticky z-40 -mx-4 px-4 pt-3 pb-3 bg-surface-0/92 backdrop-blur-xl border-b border-gray-800/60 transition-[top] duration-200"
-      style={{ top: 'var(--header-offset, 60px)' }}
+      className="filter-bar px-3 pt-2.5 pb-2 bg-surface-0 border-b border-gray-800/70"
     >
       <div className="flex items-center gap-2 mb-2">
         <span className="relative flex w-2 h-2">
@@ -181,7 +180,7 @@ export const FeedFilterBar: React.FC<FeedFilterBarProps> = ({
       </div>
 
       {/* Mode segmented tabs */}
-      <div className="relative grid grid-cols-2 mb-3 rounded-2xl border border-gray-800/80 bg-surface-2 p-1">
+      <div className="relative grid grid-cols-2 mb-2 rounded-xl border border-gray-800 bg-surface-2 p-1">
         <span
           className="absolute top-1 bottom-1 w-[calc(50%-0.25rem)] rounded-xl bg-brand shadow-md shadow-brand/30 transition-transform duration-300 ease-out"
           style={{ transform: mode === 'CHAPTER' ? 'translateX(0%)' : 'translateX(100%)' }}
@@ -242,18 +241,6 @@ export const FeedFilterBar: React.FC<FeedFilterBarProps> = ({
               })}
             </div>
           </div>
-        ))}
-      </div>
-
-      {/* Dot indicator */}
-      <div className="flex justify-center gap-1.5 mt-3">
-        {(['CHAPTER', 'EXAM'] as const).map((m) => (
-          <button
-            key={m}
-            onClick={() => goToMode(m)}
-            aria-label={`Switch to ${m} filters`}
-            className={`h-1.5 rounded-full transition-all ${mode === m ? 'w-5 bg-brand' : 'w-1.5 bg-gray-700 hover:bg-gray-600'}`}
-          />
         ))}
       </div>
 

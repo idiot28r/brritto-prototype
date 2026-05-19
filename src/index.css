@@ -103,14 +103,21 @@ html, body {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background:
-    radial-gradient(1100px 700px at 90% -10%, rgba(124, 123, 255, 0.18), transparent 60%),
-    radial-gradient(900px 700px at -10% 20%, rgba(96, 165, 250, 0.10), transparent 55%),
-    var(--color-surface-0);
-  background-attachment: fixed;
+  background: var(--color-surface-0);
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Solid, minimal card hover feedback */
+.question-card {
+  transition: transform 0.18s ease-out, border-color 0.18s ease-out;
+}
+@media (hover: hover) {
+  .question-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
 /* Fallback for older browsers that don't support overflow: clip */
@@ -254,34 +261,6 @@ body {
   to   { transform: translateX(0); }
 }
 
-/* Experimental banner
-   ------------------------------------------- */
-.experimental-banner {
-  color: white;
-  isolation: isolate;
-  box-shadow:
-    0 10px 24px -14px rgba(236, 72, 153, 0.55),
-    0 8px 18px -14px rgba(56, 189, 248, 0.45);
-}
-.experimental-banner-gradient {
-  background:
-    radial-gradient(120% 80% at 0% 0%, #FFD166 0%, transparent 55%),
-    radial-gradient(110% 70% at 100% 0%, #38BDF8 0%, transparent 55%),
-    radial-gradient(140% 90% at 100% 100%, #EC4899 0%, transparent 60%),
-    linear-gradient(135deg, #6366F1 0%, #EC4899 55%, #FB923C 100%);
-}
-.experimental-banner-shine {
-  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.55) 45%, transparent 65%);
-  background-size: 220% 220%;
-  background-position: 200% 50%;
-  mix-blend-mode: overlay;
-  opacity: 0.5;
-  animation: bannerShine 4.5s ease-in-out 1.2s 3;
-}
-@keyframes bannerShine {
-  0%   { background-position: 200% 50%; }
-  100% { background-position: -120% 50%; }
-}
 
 @keyframes spin {
   to { transform: rotate(360deg); }
