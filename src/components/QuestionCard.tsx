@@ -101,8 +101,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({ question, index, isA
         )}
       </header>
 
-      {/* Main content — the question text is the largest, most prominent element. A little top padding gives it breathing room below the divider. */}
-      <div className="px-4 pt-2 pb-3">
+      {/* Main content — the question text is the largest, most prominent element. Symmetric pt/pb so the gaps above and below the text feel even. */}
+      <div className="px-4 pt-2 pb-2">
         <EditableText
           className="text-[16.5px] leading-[1.55] text-white font-semibold question-prose"
           text={question.type === 'mcq' ? (question.question || '') : (question.stimulus || '')}
