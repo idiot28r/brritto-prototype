@@ -81,8 +81,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({ question, index, isA
       className={`question-card relative rounded-2xl overflow-hidden border ${isDoubted ? 'border-status-success/50' : 'border-gray-800'} ${question.hidden ? 'opacity-60' : ''}`}
       style={{ backgroundColor: tokens.cardBg }}
     >
-      {/* Compact meta row — Q# is the only colored anchor. Thicker, brighter divider so it stays visible against the subject-tinted card bg. */}
-      <header className="flex items-center gap-2 px-4 pt-3 pb-2 border-b-2 border-white/15">
+      {/* Compact meta row — Q# is the only colored anchor. Hairline white divider stays visible against the subject-tinted card bg without feeling heavy. */}
+      <header className="flex items-center gap-2 px-4 pt-3 pb-2 border-b border-white/12">
         {qNumber && (
           <span className="text-[11px] font-black tabular-nums tracking-tight flex-shrink-0" style={{ color: tokens.accent }}>
             {qNumber}
@@ -101,8 +101,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({ question, index, isA
         )}
       </header>
 
-      {/* Main content — the question text is the largest, most prominent element */}
-      <div className="px-4 pb-3">
+      {/* Main content — the question text is the largest, most prominent element. A little top padding gives it breathing room below the divider. */}
+      <div className="px-4 pt-2 pb-3">
         <EditableText
           className="text-[16.5px] leading-[1.55] text-white font-semibold question-prose"
           text={question.type === 'mcq' ? (question.question || '') : (question.stimulus || '')}
